@@ -1,5 +1,5 @@
 import tomllib
-import httpx
+import httpx2
 
 from tests.conftest import FakeRequest
 
@@ -140,8 +140,8 @@ async def test_empty_sections_stripped_from_answer(isolated_env):
 async def test_answer_endpoint_over_asgi_http(isolated_env):
     from nicegui import app
 
-    transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+    transport = httpx2.ASGITransport(app=app)
+    async with httpx2.AsyncClient(transport=transport, base_url="http://test") as client:
         r = await client.post("/answer", json={"dmi": {"system": {"name": "asgi-node"}}})
         assert r.status_code == 200
         parsed = tomllib.loads(r.text)
@@ -161,8 +161,8 @@ async def test_static_and_files_routes_mounted_once_at_startup(isolated_env, nic
     assert len(static_routes_before) == 1
 
     # /files/* must be accessible before any user visits "/"
-    transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+    transport = httpx2.ASGITransport(app=app)
+    async with httpx2.AsyncClient(transport=transport, base_url="http://test") as client:
         r = await client.get("/files/first-boot.sh")
         assert r.status_code == 200
         assert "echo ready" in r.text
